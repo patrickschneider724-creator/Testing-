@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFL Simulation Game</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <span class="logo-icon">🏈</span>
+    <span><span class="logo-nfl">NFL</span> Simulation</span>
+  </div>
+  <nav>
+    <button class="nav-btn" id="nav-team-select" onclick="showScreen('team-select')">Teams</button>
+    <button class="nav-btn" id="nav-schedule" onclick="if(state.season){showScreen('schedule');renderSchedule();}">Schedule</button>
+    <button class="nav-btn" id="nav-standings" onclick="if(state.season){showScreen('standings');renderStandings();}">Standings</button>
+    <button class="nav-btn" id="nav-game" onclick="if(state.gameEngine){showScreen('game');}">Live Game</button>
+  </nav>
+</header>
+
+<!-- ─── TEAM SELECT SCREEN ──────────────────────────────── -->
+<div class="screen" id="screen-team-select">
+  <div class="screen-title">
+    <h1>Choose Your Team</h1>
+    <p>Select an NFL team to begin your season</p>
+  </div>
+  <div id="team-select-body"></div>
+  <div style="text-align:center;margin-top:32px;padding-bottom:32px">
+    <button class="btn btn-success" id="start-season-btn" disabled style="font-size:1.1rem;padding:14px 40px">
+      Start Season ▶
+    </button>
+  </div>
+</div>
+
+<!-- ─── SCHEDULE SCREEN ──────────────────────────────────── -->
+<div class="screen" id="screen-schedule">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-size:1.6rem;font-weight:800">Season Schedule</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="week-label" id="schedule-week-label">Week 1</div>
+      <button class="btn btn-primary" id="sim-week-btn">Simulate Week ▶</button>
+      <button class="btn btn-success hidden" id="playoffs-btn">NFL Playoffs 🏆</button>
+    </div>
+  </div>
+  <div class="schedule-games-grid" id="schedule-games-container"></div>
+</div>
+
+<!-- ─── STANDINGS SCREEN ─────────────────────────────────── -->
+<div class="screen" id="screen-standings">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <h2 style="font-size:1.6rem;font-weight:800">Standings</h2>
+  </div>
+  <div id="standings-body"></div>
+</div>
+
+<!-- ─── GAME SCREEN ───────────────────────────────────────── -->
+<div class="screen" id="screen-game">
+  <!-- Game Over Banner -->
+  <div class="game-over-banner hidden" id="game-over-banner"></div>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div class="score-team">
+      <div class="score-team-city" id="home-team-city"></div>
+      <div class="score-team-name" id="home-team-name"></div>
+      <div class="score-number" id="home-score">0</div>
+      <div style="font-size:0.7rem;color:var(--text-muted)">HOME</div>
+    </div>
+    <div class="score-center">
+      <div class="score-quarter" id="score-quarter">Q1</div>
+      <div class="score-clock" id="score-clock">15:00</div>
+      <div class="score-down-dist" id="score-down-dist">1st & 10</div>
+      <div class="score-possession" id="score-possession">HOME Ball</div>
+    </div>
+    <div class="score-team">
+      <div class="score-team-city" id="away-team-city"></div>
+      <div class="score-team-name" id="away-team-name"></div>
+      <div class="score-number" id="away-score">0</div>
+      <div style="font-size:0.7rem;color:var(--text-muted)">AWAY</div>
+    </div>
+  </div>
+
+  <!-- Football Field -->
+  <div class="field-container">
+    <div class="field-lines" id="football-field">
+      <div class="field-endzone-home" id="field-endzone-home">HOME</div>
+      <div class="field-endzone-away" id="field-endzone-away">AWAY</div>
+      <!-- Yard markers -->
+      <div class="field-label" style="left:18%">10</div>
+      <div class="field-label" style="left:27%">20</div>
+      <div class="field-label" style="left:37%">30</div>
+      <div class="field-label" style="left:47%">40</div>
+      <div class="field-label" style="left:56%">50</div>
+      <div class="field-label" style="left:65%">40</div>
+      <div class="field-label" style="left:74%">30</div>
+      <div class="field-label" style="left:83%">20</div>
+      <div class="ball-marker" id="ball-marker"></div>
+    </div>
+  </div>
+
+  <!-- Game Controls -->
+  <div class="game-controls" id="game-action-buttons"></div>
+
+  <!-- Main Layout: Log + Stats -->
+  <div class="game-layout">
+    <!-- Play-by-play log -->
+    <div class="play-log-container">
+      <div class="play-log-header">
+        <span>Play-by-Play</span>
+        <span id="play-log-count" style="color:var(--text-muted);font-size:0.75rem"></span>
+      </div>
+      <div class="play-log-body" id="play-log-body"></div>
+    </div>
+
+    <!-- Stats sidebar -->
+    <div class="stats-panel">
+      <div class="stats-card">
+        <div class="stats-card-header">
+          <div id="stats-team-labels" style="display:flex;justify-content:space-between;align-items:center">
+            Team Stats
+          </div>
+        </div>
+        <div class="stats-card-body" id="stats-body"></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-header">Key Players</div>
+        <div class="stats-card-body" id="player-stats-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Results</span>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ─── SCRIPTS ───────────────────────────────────────────── -->
+<script src="data/teams.js"></script>
+<script src="engine/gameEngine.js"></script>
+<script src="engine/seasonEngine.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
