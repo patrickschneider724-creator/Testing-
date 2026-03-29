@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFL Simulation Game</title>
+  <style>
+/* NFL Simulation Game - Main Styles */
+
+:root {
+  --bg-dark: #0a0e1a;
+  --bg-card: #111827;
+  --bg-card2: #1a2236;
+  --border: #2a3550;
+  --accent: #3b82f6;
+  --accent-green: #22c55e;
+  --accent-red: #ef4444;
+  --accent-yellow: #f59e0b;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #475569;
+  --field-green: #2d5016;
+  --field-light: #3a6b1e;
+  --touchdown: #fbbf24;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ─── HEADER ─── */
+header {
+  background: linear-gradient(135deg, #0f1f3d 0%, #1a1a2e 100%);
+  border-bottom: 2px solid var(--accent);
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.logo-icon { font-size: 1.6rem; }
+.logo-nfl { color: var(--accent); }
+
+nav { display: flex; gap: 8px; }
+
+.nav-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+  padding: 6px 16px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 0.875rem;
+  transition: all 0.2s;
+}
+
+.nav-btn:hover, .nav-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+/* ─── SCREENS ─── */
+.screen { display: none; padding: 24px; max-width: 1400px; margin: 0 auto; }
+.screen.active { display: block; }
+
+/* ─── TEAM SELECTION SCREEN ─── */
+.screen-title {
+  text-align: center;
+  margin-bottom: 32px;
+}
+.screen-title h1 {
+  font-size: 2.5rem;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent), #60a5fa);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.screen-title p { color: var(--text-secondary); margin-top: 8px; font-size: 1.1rem; }
+
+.conference-section { margin-bottom: 32px; }
+.conference-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--accent);
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 20px;
+}
+
+.division-row { margin-bottom: 20px; }
+.division-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  margin-bottom: 10px;
+}
+
+.teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+
+.team-card {
+  background: var(--bg-card);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+
+.team-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  background: var(--bg-card2);
+}
+
+.team-card.selected {
+  border-color: var(--accent-green);
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.team-helmet {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  font-weight: 900;
+  color: white;
+  text-shadow: 1px 1px 2px rgba(0,0,0,0.8);
+}
+
+.team-card-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.team-card-rating {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.team-card-rating span {
+  font-weight: 700;
+  color: var(--accent-yellow);
+}
+
+/* ─── GAME SCREEN ─── */
+.scoreboard {
+  background: linear-gradient(135deg, #0f1f3d 0%, #1a1a2e 100%);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.score-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 120px;
+}
+
+.score-team-name {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.score-team-city {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.score-number {
+  font-size: 3.5rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.score-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-quarter {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.score-clock {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-down-dist {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.score-possession {
+  font-size: 0.75rem;
+  background: var(--accent);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
+/* ─── FIELD ─── */
+.field-container {
+  background: var(--field-green);
+  border: 3px solid #4a7a20;
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 20px;
+  position: relative;
+  overflow: hidden;
+}
+
+.field-lines {
+  display: flex;
+  height: 60px;
+  position: relative;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent calc(10% - 1px),
+    rgba(255,255,255,0.15) calc(10% - 1px),
+    rgba(255,255,255,0.15) 10%
+  );
+}
+
+.field-label {
+  position: absolute;
+  bottom: 4px;
+  font-size: 0.6rem;
+  color: rgba(255,255,255,0.5);
+  font-weight: 600;
+}
+
+.field-endzone-home {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10%;
+  height: 100%;
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+.field-endzone-away {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 10%;
+  height: 100%;
+  background: rgba(0,0,0,0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.55rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+  writing-mode: vertical-rl;
+  letter-spacing: 2px;
+}
+
+.ball-marker {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 18px;
+  height: 18px;
+  background: #8B4513;
+  border: 2px solid #f59e0b;
+  border-radius: 50%;
+  transition: left 0.6s ease;
+  z-index: 10;
+}
+
+.ball-marker::after {
+  content: "🏈";
+  position: absolute;
+  top: -6px;
+  left: -4px;
+  font-size: 0.9rem;
+}
+
+/* ─── GAME CONTROLS ─── */
+.game-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  padding: 10px 24px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: white;
+}
+
+.btn-primary:hover { background: #2563eb; }
+
+.btn-success {
+  background: var(--accent-green);
+  color: white;
+}
+
+.btn-success:hover { background: #16a34a; }
+
+.btn-warning {
+  background: var(--accent-yellow);
+  color: #1a1a2e;
+}
+
+.btn-warning:hover { background: #d97706; }
+
+.btn-danger {
+  background: var(--accent-red);
+  color: white;
+}
+
+.btn-danger:hover { background: #dc2626; }
+
+.btn-secondary {
+  background: var(--bg-card2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+}
+
+.btn-secondary:hover {
+  background: var(--border);
+  color: var(--text-primary);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* ─── GAME LOG ─── */
+.game-layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: 20px;
+}
+
+@media (max-width: 900px) {
+  .game-layout { grid-template-columns: 1fr; }
+}
+
+.play-log-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.play-log-header {
+  background: var(--bg-card2);
+  padding: 12px 16px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.play-log-body {
+  height: 380px;
+  overflow-y: auto;
+  padding: 8px 0;
+}
+
+.play-entry {
+  padding: 10px 16px;
+  border-bottom: 1px solid rgba(42, 53, 80, 0.5);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  transition: background 0.2s;
+}
+
+.play-entry:hover { background: var(--bg-card2); }
+
+.play-entry .play-meta {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.play-entry .play-desc { color: var(--text-primary); }
+
+.play-entry.touchdown { background: rgba(251, 191, 36, 0.1); border-left: 3px solid var(--touchdown); }
+.play-entry.turnover { background: rgba(239, 68, 68, 0.08); border-left: 3px solid var(--accent-red); }
+.play-entry.fg-good { background: rgba(34, 197, 94, 0.08); border-left: 3px solid var(--accent-green); }
+.play-entry.first-down { border-left: 3px solid var(--accent); }
+
+/* ─── STATS PANEL ─── */
+.stats-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.stats-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.stats-card-header {
+  background: var(--bg-card2);
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+}
+
+.stats-card-body { padding: 12px 14px; }
+
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(42,53,80,0.4);
+}
+
+.stat-row:last-child { border-bottom: none; }
+.stat-label { color: var(--text-secondary); }
+.stat-value { font-weight: 700; color: var(--text-primary); }
+.stat-value.highlight { color: var(--accent-yellow); }
+
+/* Two-column stat comparison */
+.stat-compare {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 0.82rem;
+  border-bottom: 1px solid rgba(42,53,80,0.4);
+}
+
+.stat-compare:last-child { border-bottom: none; }
+.stat-compare .left { text-align: right; font-weight: 700; }
+.stat-compare .right { text-align: left; font-weight: 700; }
+.stat-compare .label { color: var(--text-muted); font-size: 0.72rem; text-align: center; }
+
+/* ─── STANDINGS SCREEN ─── */
+.standings-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+
+@media (max-width: 700px) {
+  .standings-grid { grid-template-columns: 1fr; }
+}
+
+.standings-conf { }
+
+.standings-conf-title {
+  font-size: 1.4rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--accent);
+}
+
+.standings-division {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  overflow: hidden;
+}
+
+.standings-div-title {
+  background: var(--bg-card2);
+  padding: 8px 16px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.standings-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.standings-table th {
+  padding: 8px 12px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+
+.standings-table th:first-child { text-align: left; }
+
+.standings-table td {
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  text-align: center;
+  border-bottom: 1px solid rgba(42,53,80,0.3);
+}
+
+.standings-table td:first-child { text-align: left; }
+.standings-table tr:last-child td { border-bottom: none; }
+
+.standings-table tr:hover td { background: var(--bg-card2); }
+
+.team-indicator {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+
+.player-row td { color: var(--accent-green); font-weight: 600; }
+.player-row td:first-child::before { content: "★ "; }
+
+/* ─── SCHEDULE SCREEN ─── */
+.schedule-week-selector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.week-label {
+  font-size: 1.1rem;
+  font-weight: 700;
+  min-width: 100px;
+  text-align: center;
+}
+
+.schedule-games-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.schedule-game-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.schedule-game-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-card2);
+}
+
+.schedule-game-card.player-game {
+  border-color: var(--accent-green);
+  background: rgba(34, 197, 94, 0.05);
+}
+
+.schedule-game-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.schedule-team {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+}
+
+.schedule-team-badge {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.9rem;
+  font-weight: 900;
+  color: white;
+}
+
+.schedule-team-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.schedule-vs { color: var(--text-muted); font-size: 0.9rem; font-weight: 600; }
+
+.schedule-result {
+  text-align: center;
+  margin-top: 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.schedule-result .score { color: var(--text-primary); font-size: 1rem; }
+
+/* ─── WEEK SUMMARY / MODAL ─── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-overlay.hidden { display: none; }
+
+.modal {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  max-width: 640px;
+  width: 100%;
+  max-height: 85vh;
+  overflow-y: auto;
+}
+
+.modal-header {
+  background: var(--bg-card2);
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: sticky;
+  top: 0;
+}
+
+.modal-title { font-size: 1.1rem; font-weight: 700; }
+.modal-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.3rem;
+  cursor: pointer;
+  line-height: 1;
+}
+
+.modal-close:hover { color: var(--text-primary); }
+.modal-body { padding: 20px; }
+
+.result-hero {
+  text-align: center;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+.result-score {
+  font-size: 3rem;
+  font-weight: 900;
+  margin: 8px 0;
+}
+
+.result-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.result-teams {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.win-badge {
+  background: var(--accent-green);
+  color: white;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* ─── GAME OVER ─── */
+.game-over-banner {
+  text-align: center;
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.game-over-banner.win { background: rgba(34, 197, 94, 0.15); border: 1px solid var(--accent-green); color: var(--accent-green); }
+.game-over-banner.loss { background: rgba(239, 68, 68, 0.1); border: 1px solid var(--accent-red); color: var(--accent-red); }
+.game-over-banner.tie { background: rgba(148, 163, 184, 0.1); border: 1px solid var(--text-muted); color: var(--text-muted); }
+
+/* ─── SEASON COMPLETE ─── */
+.champion-banner {
+  text-align: center;
+  padding: 32px;
+  background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+  border-radius: 16px;
+  margin-bottom: 24px;
+}
+
+.champion-trophy { font-size: 4rem; }
+.champion-title { font-size: 2rem; font-weight: 900; margin-top: 8px; }
+.champion-subtitle { color: rgba(255,255,255,0.8); margin-top: 4px; }
+
+/* ─── SCROLLBAR ─── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.play-entry { animation: fadeIn 0.25s ease; }
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.simulating { animation: pulse 1s infinite; }
+
+.hidden { display: none !important; }
+
+/* ── Mobile Enhancements ── */
+@media (max-width:480px){
+  .screen{padding:12px;}
+  header{padding:0 12px;height:52px;}
+  .logo{font-size:1.1rem;}
+  .nav-btn{padding:5px 10px;font-size:0.75rem;}
+  .scoreboard{padding:12px 16px;}
+  .score-number{font-size:2.5rem;}
+  .score-clock{font-size:1.5rem;}
+  .screen-title h1{font-size:1.7rem;}
+  .teams-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));}
+  .btn{padding:10px 16px;font-size:0.85rem;}
+  .schedule-games-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ──────────────────────────────────────────── -->
+<header>
+  <div class="logo">
+    <span class="logo-icon">🏈</span>
+    <span><span class="logo-nfl">NFL</span> Simulation</span>
+  </div>
+  <nav>
+    <button class="nav-btn" id="nav-team-select" onclick="showScreen('team-select')">🏈 Teams</button>
+    <button class="nav-btn" id="nav-schedule" onclick="if(state.season){showScreen('schedule');renderSchedule();}">Schedule</button>
+    <button class="nav-btn" id="nav-standings" onclick="if(state.season){showScreen('standings');renderStandings();}">Standings</button>
+    <button class="nav-btn" id="nav-game" onclick="if(state.gameEngine){showScreen('game');}">Live Game</button>
+  </nav>
+</header>
+
+<!-- ─── TEAM SELECT SCREEN ──────────────────────────────── -->
+<div class="screen" id="screen-team-select">
+  <div class="screen-title">
+    <h1>Choose Your Team</h1>
+    <p>Select an NFL team to begin your season</p>
+  </div>
+  <div id="team-select-body"></div>
+  <div style="text-align:center;margin-top:32px;padding-bottom:32px">
+    <button class="btn btn-success" id="start-season-btn" disabled style="font-size:1.1rem;padding:14px 40px">
+      Start Season ▶
+    </button>
+  </div>
+</div>
+
+<!-- ─── SCHEDULE SCREEN ──────────────────────────────────── -->
+<div class="screen" id="screen-schedule">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+    <h2 style="font-size:1.6rem;font-weight:800">Season Schedule</h2>
+    <div style="display:flex;gap:10px;align-items:center">
+      <div class="week-label" id="schedule-week-label">Week 1</div>
+      <button class="btn btn-primary" id="sim-week-btn">Simulate Week ▶</button>
+      <button class="btn btn-success hidden" id="playoffs-btn">NFL Playoffs 🏆</button>
+    </div>
+  </div>
+  <div class="schedule-games-grid" id="schedule-games-container"></div>
+</div>
+
+<!-- ─── STANDINGS SCREEN ─────────────────────────────────── -->
+<div class="screen" id="screen-standings">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+    <h2 style="font-size:1.6rem;font-weight:800">Standings</h2>
+  </div>
+  <div id="standings-body"></div>
+</div>
+
+<!-- ─── GAME SCREEN ───────────────────────────────────────── -->
+<div class="screen" id="screen-game">
+  <!-- Game Over Banner -->
+  <div class="game-over-banner hidden" id="game-over-banner"></div>
+
+  <!-- Scoreboard -->
+  <div class="scoreboard">
+    <div class="score-team">
+      <div class="score-team-city" id="home-team-city"></div>
+      <div class="score-team-name" id="home-team-name"></div>
+      <div class="score-number" id="home-score">0</div>
+      <div style="font-size:0.7rem;color:var(--text-muted)">HOME</div>
+    </div>
+    <div class="score-center">
+      <div class="score-quarter" id="score-quarter">Q1</div>
+      <div class="score-clock" id="score-clock">15:00</div>
+      <div class="score-down-dist" id="score-down-dist">1st & 10</div>
+      <div class="score-possession" id="score-possession">HOME Ball</div>
+    </div>
+    <div class="score-team">
+      <div class="score-team-city" id="away-team-city"></div>
+      <div class="score-team-name" id="away-team-name"></div>
+      <div class="score-number" id="away-score">0</div>
+      <div style="font-size:0.7rem;color:var(--text-muted)">AWAY</div>
+    </div>
+  </div>
+
+  <!-- Football Field -->
+  <div class="field-container">
+    <div class="field-lines" id="football-field">
+      <div class="field-endzone-home" id="field-endzone-home">HOME</div>
+      <div class="field-endzone-away" id="field-endzone-away">AWAY</div>
+      <!-- Yard markers -->
+      <div class="field-label" style="left:18%">10</div>
+      <div class="field-label" style="left:27%">20</div>
+      <div class="field-label" style="left:37%">30</div>
+      <div class="field-label" style="left:47%">40</div>
+      <div class="field-label" style="left:56%">50</div>
+      <div class="field-label" style="left:65%">40</div>
+      <div class="field-label" style="left:74%">30</div>
+      <div class="field-label" style="left:83%">20</div>
+      <div class="ball-marker" id="ball-marker"></div>
+    </div>
+  </div>
+
+  <!-- Game Controls -->
+  <div class="game-controls" id="game-action-buttons"></div>
+
+  <!-- Main Layout: Log + Stats -->
+  <div class="game-layout">
+    <!-- Play-by-play log -->
+    <div class="play-log-container">
+      <div class="play-log-header">
+        <span>Play-by-Play</span>
+        <span id="play-log-count" style="color:var(--text-muted);font-size:0.75rem"></span>
+      </div>
+      <div class="play-log-body" id="play-log-body"></div>
+    </div>
+
+    <!-- Stats sidebar -->
+    <div class="stats-panel">
+      <div class="stats-card">
+        <div class="stats-card-header">
+          <div id="stats-team-labels" style="display:flex;justify-content:space-between;align-items:center">
+            Team Stats
+          </div>
+        </div>
+        <div class="stats-card-body" id="stats-body"></div>
+      </div>
+      <div class="stats-card">
+        <div class="stats-card-header">Key Players</div>
+        <div class="stats-card-body" id="player-stats-body"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODAL ─────────────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="modal-title">Results</span>
+      <button class="modal-close" id="modal-close">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<!-- ─── SCRIPTS ───────────────────────────────────────────── -->
+<script>
+const NFL_TEAMS = [
+  // AFC East
+  { id: "buf", name: "Buffalo Bills", abbr: "BUF", city: "Buffalo", conference: "AFC", division: "East", color: "#00338D", secondary: "#C60C30", rating: 88 },
+  { id: "mia", name: "Miami Dolphins", abbr: "MIA", city: "Miami", conference: "AFC", division: "East", color: "#008E97", secondary: "#FC4C02", rating: 82 },
+  { id: "ne", name: "New England Patriots", abbr: "NE", city: "New England", conference: "AFC", division: "East", color: "#002244", secondary: "#C60C30", rating: 79 },
+  { id: "nyj", name: "New York Jets", abbr: "NYJ", city: "New York", conference: "AFC", division: "East", color: "#125740", secondary: "#FFFFFF", rating: 78 },
+  // AFC North
+  { id: "bal", name: "Baltimore Ravens", abbr: "BAL", city: "Baltimore", conference: "AFC", division: "North", color: "#241773", secondary: "#9E7C0C", rating: 90 },
+  { id: "cin", name: "Cincinnati Bengals", abbr: "CIN", city: "Cincinnati", conference: "AFC", division: "North", color: "#FB4F14", secondary: "#000000", rating: 85 },
+  { id: "cle", name: "Cleveland Browns", abbr: "CLE", city: "Cleveland", conference: "AFC", division: "North", color: "#311D00", secondary: "#FF3C00", rating: 77 },
+  { id: "pit", name: "Pittsburgh Steelers", abbr: "PIT", city: "Pittsburgh", conference: "AFC", division: "North", color: "#FFB612", secondary: "#101820", rating: 81 },
+  // AFC South
+  { id: "hou", name: "Houston Texans", abbr: "HOU", city: "Houston", conference: "AFC", division: "South", color: "#03202F", secondary: "#A71930", rating: 84 },
+  { id: "ind", name: "Indianapolis Colts", abbr: "IND", city: "Indianapolis", conference: "AFC", division: "South", color: "#002C5F", secondary: "#A2AAAD", rating: 80 },
+  { id: "jax", name: "Jacksonville Jaguars", abbr: "JAX", city: "Jacksonville", conference: "AFC", division: "South", color: "#006778", secondary: "#9F792C", rating: 76 },
+  { id: "ten", name: "Tennessee Titans", abbr: "TEN", city: "Tennessee", conference: "AFC", division: "South", color: "#0C2340", secondary: "#4B92DB", rating: 78 },
+  // AFC West
+  { id: "den", name: "Denver Broncos", abbr: "DEN", city: "Denver", conference: "AFC", division: "West", color: "#FB4F14", secondary: "#002244", rating: 82 },
+  { id: "kc", name: "Kansas City Chiefs", abbr: "KC", city: "Kansas City", conference: "AFC", division: "West", color: "#E31837", secondary: "#FFB81C", rating: 95 },
+  { id: "lv", name: "Las Vegas Raiders", abbr: "LV", city: "Las Vegas", conference: "AFC", division: "West", color: "#000000", secondary: "#A5ACAF", rating: 77 },
+  { id: "lac", name: "Los Angeles Chargers", abbr: "LAC", city: "Los Angeles", conference: "AFC", division: "West", color: "#0080C6", secondary: "#FFC20E", rating: 83 },
+  // NFC East
+  { id: "dal", name: "Dallas Cowboys", abbr: "DAL", city: "Dallas", conference: "NFC", division: "East", color: "#003594", secondary: "#869397", rating: 86 },
+  { id: "nyg", name: "New York Giants", abbr: "NYG", city: "New York", conference: "NFC", division: "East", color: "#0B2265", secondary: "#A71930", rating: 76 },
+  { id: "phi", name: "Philadelphia Eagles", abbr: "PHI", city: "Philadelphia", conference: "NFC", division: "East", color: "#004C54", secondary: "#A5ACAF", rating: 89 },
+  { id: "was", name: "Washington Commanders", abbr: "WAS", city: "Washington", conference: "NFC", division: "East", color: "#5A1414", secondary: "#FFB612", rating: 79 },
+  // NFC North
+  { id: "chi", name: "Chicago Bears", abbr: "CHI", city: "Chicago", conference: "NFC", division: "North", color: "#0B162A", secondary: "#C83803", rating: 78 },
+  { id: "det", name: "Detroit Lions", abbr: "DET", city: "Detroit", conference: "NFC", division: "North", color: "#0076B6", secondary: "#B0B7BC", rating: 87 },
+  { id: "gb", name: "Green Bay Packers", abbr: "GB", city: "Green Bay", conference: "NFC", division: "North", color: "#203731", secondary: "#FFB612", rating: 86 },
+  { id: "min", name: "Minnesota Vikings", abbr: "MIN", city: "Minnesota", conference: "NFC", division: "North", color: "#4F2683", secondary: "#FFC62F", rating: 84 },
+  // NFC South
+  { id: "atl", name: "Atlanta Falcons", abbr: "ATL", city: "Atlanta", conference: "NFC", division: "South", color: "#A71930", secondary: "#000000", rating: 80 },
+  { id: "car", name: "Carolina Panthers", abbr: "CAR", city: "Carolina", conference: "NFC", division: "South", color: "#0085CA", secondary: "#101820", rating: 74 },
+  { id: "no", name: "New Orleans Saints", abbr: "NO", city: "New Orleans", conference: "NFC", division: "South", color: "#D3BC8D", secondary: "#101820", rating: 79 },
+  { id: "tb", name: "Tampa Bay Buccaneers", abbr: "TB", city: "Tampa Bay", conference: "NFC", division: "South", color: "#D50A0A", secondary: "#FF7900", rating: 83 },
+  // NFC West
+  { id: "ari", name: "Arizona Cardinals", abbr: "ARI", city: "Arizona", conference: "NFC", division: "West", color: "#97233F", secondary: "#000000", rating: 76 },
+  { id: "lar", name: "Los Angeles Rams", abbr: "LAR", city: "Los Angeles", conference: "NFC", division: "West", color: "#003594", secondary: "#FFA300", rating: 82 },
+  { id: "sf", name: "San Francisco 49ers", abbr: "SF", city: "San Francisco", conference: "NFC", division: "West", color: "#AA0000", secondary: "#B3995D", rating: 91 },
+  { id: "sea", name: "Seattle Seahawks", abbr: "SEA", city: "Seattle", conference: "NFC", division: "West", color: "#002244", secondary: "#69BE28", rating: 83 },
+];
+
+const PLAYER_NAMES = {
+  QB: [["Patrick", "Mahomes"], ["Lamar", "Jackson"], ["Josh", "Allen"], ["Joe", "Burrow"], ["Jalen", "Hurts"],
+       ["Brock", "Purdy"], ["Dak", "Prescott"], ["Justin", "Herbert"], ["Kyler", "Murray"], ["Sam", "Darnold"],
+       ["Kirk", "Cousins"], ["Baker", "Mayfield"], ["Tua", "Tagovailoa"], ["Trevor", "Lawrence"], ["Jordan", "Love"]],
+  RB: [["Derrick", "Henry"], ["Christian", "McCaffrey"], ["Saquon", "Barkley"], ["Josh", "Jacobs"], ["Tony", "Pollard"],
+       ["Aaron", "Jones"], ["Travis", "Etienne"], ["De'Von", "Achane"], ["James", "Cook"], ["Breece", "Hall"]],
+  WR: [["Tyreek", "Hill"], ["Davante", "Adams"], ["Stefon", "Diggs"], ["CeeDee", "Lamb"], ["Ja'Marr", "Chase"],
+       ["Cooper", "Kupp"], ["Justin", "Jefferson"], ["A.J.", "Brown"], ["Deebo", "Samuel"], ["Drake", "London"]],
+  TE: [["Travis", "Kelce"], ["Sam", "LaPorta"], ["Dalton", "Kincaid"], ["Mark", "Andrews"], ["T.J.", "Hockenson"]],
+  K:  [["Justin", "Tucker"], ["Evan", "McPherson"], ["Tyler", "Bass"], ["Jake", "Elliott"], ["Brandon", "Aubrey"]],
+};
+
+function generateRoster(team) {
+  const roster = {};
+  const positionCounts = { QB: 1, RB: 2, WR: 3, TE: 1, K: 1 };
+  const ratingBonus = Math.floor((team.rating - 75) / 5);
+
+  for (const [pos, count] of Object.entries(positionCounts)) {
+    roster[pos] = [];
+    for (let i = 0; i < count; i++) {
+      const namePool = PLAYER_NAMES[pos];
+      const nameIdx = Math.floor(Math.random() * namePool.length);
+      const [first, last] = namePool[nameIdx];
+      const baseRating = pos === "QB"
+        ? team.rating + Math.floor(Math.random() * 6) - 2
+        : 70 + ratingBonus + Math.floor(Math.random() * 15);
+      roster[pos].push({
+        name: `${first} ${last}`,
+        pos,
+        rating: Math.min(99, Math.max(60, baseRating)),
+        stats: { passYds: 0, passTD: 0, passInt: 0, rushYds: 0, rushTD: 0, recYds: 0, recTD: 0, rec: 0, fgMade: 0, fgAtt: 0, xpMade: 0 },
+      });
+    }
+  }
+  return roster;
+}
+
+</script>
+<script>
+// NFL Game Simulation Engine
+
+class GameEngine {
+  constructor(homeTeam, awayTeam) {
+    this.home = { ...homeTeam, score: 0, roster: generateRoster(homeTeam), timeouts: 3 };
+    this.away = { ...awayTeam, score: 0, roster: generateRoster(awayTeam), timeouts: 3 };
+    this.quarter = 1;
+    this.gameClock = 900; // 15 minutes in seconds
+    this.possession = Math.random() < 0.5 ? "home" : "away";
+    this.ballOn = 25; // yard line
+    this.down = 1;
+    this.yardsToGo = 10;
+    this.playLog = [];
+    this.isOver = false;
+    this.overtime = false;
+    this.driveLog = [];
+    this.currentDrive = { plays: 0, yards: 0, startYard: 25 };
+  }
+
+  get offense() { return this.possession === "home" ? this.home : this.away; }
+  get defense() { return this.possession === "home" ? this.away : this.home; }
+
+  rng(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  rngFloat() { return Math.random(); }
+
+  // Rating-based probability modifier (0.8 - 1.2 scale)
+  ratingMod(rating) { return 0.7 + (rating / 99) * 0.6; }
+
+  simulatePlay() {
+    if (this.isOver) return null;
+
+    const offRating = this.offense.rating;
+    const defRating = this.defense.rating;
+    const ratingDiff = offRating - defRating;
+
+    // Choose play type
+    const fieldPos = this.ballOn;
+    const isRedZone = fieldPos >= 80;
+    const isGoalLine = fieldPos >= 95;
+    const longYards = this.yardsToGo >= 8;
+
+    // Play type weights
+    let passWeight = 55 + (longYards ? 15 : 0) + (isRedZone ? -10 : 0);
+    let rushWeight = 100 - passWeight;
+
+    const playType = this.rngFloat() * 100 < passWeight ? "pass" : "rush";
+    let play = null;
+
+    if (playType === "pass") {
+      play = this.simulatePass(ratingDiff, isRedZone, isGoalLine);
+    } else {
+      play = this.simulateRush(ratingDiff, isRedZone, isGoalLine);
+    }
+
+    this.applyPlay(play);
+    return play;
+  }
+
+  simulatePass(ratingDiff, isRedZone, isGoalLine) {
+    const qb = this.offense.roster.QB[0];
+    const receivers = [
+      ...this.offense.roster.WR,
+      ...this.offense.roster.TE,
+      ...this.offense.roster.RB,
+    ];
+    const target = receivers[this.rng(0, receivers.length - 1)];
+    const qbMod = this.ratingMod(qb.rating);
+    const completionChance = 0.62 + (ratingDiff * 0.003) * qbMod;
+
+    // Sack chance
+    if (this.rngFloat() < 0.065 - (ratingDiff * 0.001)) {
+      const sackYards = this.rng(3, 12);
+      qb.stats.passYds -= sackYards;
+      return {
+        type: "sack",
+        yards: -sackYards,
+        player: qb.name,
+        description: `${qb.name} is sacked for a loss of ${sackYards} yards!`,
+        turnover: false,
+      };
+    }
+
+    // Interception chance
+    if (this.rngFloat() < 0.04 - (ratingDiff * 0.001)) {
+      qb.stats.passInt++;
+      return {
+        type: "interception",
+        yards: 0,
+        player: qb.name,
+        description: `${qb.name}'s pass is intercepted!`,
+        turnover: true,
+        turnoverType: "interception",
+      };
+    }
+
+    if (this.rngFloat() < completionChance) {
+      // Completion
+      let gain;
+      if (isGoalLine) {
+        gain = this.rng(0, 8);
+      } else if (isRedZone) {
+        gain = this.rng(2, 20);
+      } else {
+        // Various route depths
+        const routeType = this.rngFloat();
+        if (routeType < 0.4) gain = this.rng(1, 8);       // short
+        else if (routeType < 0.75) gain = this.rng(6, 18); // intermediate
+        else gain = this.rng(15, 45);                       // deep
+      }
+
+      gain = Math.round(gain * this.ratingMod(target.rating));
+      const isTD = (this.ballOn + gain) >= 100;
+      if (isTD) gain = 100 - this.ballOn;
+
+      qb.stats.passYds += gain;
+      target.stats.recYds += gain;
+      target.stats.rec++;
+      if (isTD) {
+        qb.stats.passTD++;
+        target.stats.recTD++;
+      }
+
+      return {
+        type: "pass_complete",
+        yards: gain,
+        player: qb.name,
+        receiver: target.name,
+        touchdown: isTD,
+        description: isTD
+          ? `${qb.name} fires a ${gain}-yard TD pass to ${target.name}!`
+          : `${qb.name} completes to ${target.name} for ${gain} yard${gain !== 1 ? "s" : ""}.`,
+        turnover: false,
+      };
+    } else {
+      qb.stats.passYds += 0;
+      return {
+        type: "incomplete",
+        yards: 0,
+        player: qb.name,
+        receiver: target.name,
+        description: `${qb.name}'s pass intended for ${target.name} falls incomplete.`,
+        turnover: false,
+      };
+    }
+  }
+
+  simulateRush(ratingDiff, isRedZone, isGoalLine) {
+    const backs = this.offense.roster.RB;
+    const runner = backs[this.rng(0, backs.length - 1)];
+    const runMod = this.ratingMod(runner.rating);
+
+    let gain;
+    if (isGoalLine) {
+      gain = this.rng(-1, 4);
+    } else {
+      const runType = this.rngFloat();
+      if (runType < 0.15) gain = this.rng(-3, 0);       // stuff
+      else if (runType < 0.55) gain = this.rng(1, 5);   // short
+      else if (runType < 0.85) gain = this.rng(4, 12);  // average
+      else gain = this.rng(10, 30);                      // big run
+    }
+
+    gain = Math.round(gain * runMod * (1 + ratingDiff * 0.005));
+    const isTD = (this.ballOn + gain) >= 100;
+    if (isTD) gain = 100 - this.ballOn;
+
+    runner.stats.rushYds += Math.max(gain, 0);
+    if (isTD) runner.stats.rushTD++;
+
+    return {
+      type: "rush",
+      yards: gain,
+      player: runner.name,
+      touchdown: isTD,
+      description: isTD
+        ? `${runner.name} punches it in from ${100 - this.ballOn} yards out! TOUCHDOWN!`
+        : gain > 0
+          ? `${runner.name} rushes for ${gain} yard${gain !== 1 ? "s" : ""}.`
+          : `${runner.name} is stopped for a loss of ${Math.abs(gain)} yard${Math.abs(gain) !== 1 ? "s" : ""}.`,
+      turnover: false,
+    };
+  }
+
+  simulatePunt() {
+    const puntDist = this.rng(35, 55);
+    const newPos = Math.min(100 - (this.ballOn + puntDist), 80);
+    const fairCatch = this.rngFloat() < 0.5;
+    const returnYards = fairCatch ? 0 : this.rng(0, 15);
+    const finalPos = Math.max(20, 100 - newPos - returnYards);
+    return {
+      type: "punt",
+      yards: puntDist,
+      description: fairCatch
+        ? `Punt travels ${puntDist} yards. Fair catch called.`
+        : `Punt travels ${puntDist} yards, returned ${returnYards} yards.`,
+      newBallOn: finalPos,
+    };
+  }
+
+  simulateFieldGoal() {
+    const distance = (100 - this.ballOn) + 17; // +17 for end zone + snap
+    const kicker = this.offense.roster.K[0];
+    const kickerMod = this.ratingMod(kicker.rating);
+    const basePct = distance <= 30 ? 0.97
+      : distance <= 40 ? 0.88
+      : distance <= 50 ? 0.76
+      : distance <= 55 ? 0.63
+      : 0.48;
+    const made = this.rngFloat() < basePct * kickerMod;
+
+    kicker.stats.fgAtt++;
+    if (made) kicker.stats.fgMade++;
+
+    return {
+      type: "field_goal",
+      made,
+      distance,
+      player: kicker.name,
+      description: made
+        ? `${kicker.name} splits the uprights! ${distance}-yard field goal is GOOD!`
+        : `${kicker.name}'s ${distance}-yard field goal attempt is NO GOOD!`,
+    };
+  }
+
+  simulateExtraPoint() {
+    const kicker = this.offense.roster.K[0];
+    const made = this.rngFloat() < 0.94 * this.ratingMod(kicker.rating);
+    kicker.stats.xpMade += made ? 1 : 0;
+    return { made, description: made ? "Extra point is good!" : "Extra point is no good!" };
+  }
+
+  applyPlay(play) {
+    if (!play) return;
+    const clockUsed = play.type === "incomplete" ? this.rng(30, 45) : this.rng(20, 45);
+    this.gameClock -= clockUsed;
+    this.currentDrive.plays++;
+
+    if (play.turnover) {
+      this.switchPossession(this.ballOn);
+      this.playLog.push({ ...play, quarter: this.quarter, clock: this.formatClock() });
+      return;
+    }
+
+    if (play.touchdown) {
+      this.offense.score += 6;
+      const xp = this.simulateExtraPoint();
+      if (xp.made) this.offense.score += 1;
+      play.description += ` ${xp.description}`;
+      this.playLog.push({ ...play, quarter: this.quarter, clock: this.formatClock(), score: this.scoreString() });
+      this.logDrive(true);
+      this.switchPossession(25);
+      return;
+    }
+
+    if (play.type === "field_goal") {
+      if (play.made) {
+        this.offense.score += 3;
+        play.description += ` Score: ${this.scoreString()}`;
+      }
+      this.logDrive(false);
+      this.switchPossession(25);
+      this.playLog.push({ ...play, quarter: this.quarter, clock: this.formatClock() });
+      return;
+    }
+
+    this.ballOn = Math.max(1, Math.min(99, this.ballOn + play.yards));
+    this.currentDrive.yards += play.yards;
+    this.yardsToGo -= play.yards;
+
+    if (this.yardsToGo <= 0) {
+      // First down
+      this.down = 1;
+      this.yardsToGo = 10;
+      play.description += " First down!";
+    } else {
+      this.down++;
+    }
+
+    // 4th down decision
+    if (this.down > 4) {
+      // Turnover on downs
+      play.turnover = true;
+      play.turnoverType = "downs";
+      play.description += " Turnover on downs!";
+      this.logDrive(false);
+      this.switchPossession(this.ballOn);
+    }
+
+    this.playLog.push({ ...play, quarter: this.quarter, clock: this.formatClock() });
+
+    if (this.gameClock <= 0) {
+      this.advanceQuarter();
+    }
+  }
+
+  decideOnFourthDown() {
+    const distance = 100 - this.ballOn;
+    const fgDistance = distance + 17;
+    const isLate = (this.quarter === 4 && this.gameClock < 180) ||
+                   (this.quarter === 4 && Math.abs(this.offense.score - this.defense.score) > 8);
+
+    if (fgDistance <= 52 && !isLate) return "fg";
+    if (this.yardsToGo <= 2 && this.ballOn > 60) return "go";
+    return "punt";
+  }
+
+  switchPossession(newBallOn) {
+    this.possession = this.possession === "home" ? "away" : "home";
+    this.ballOn = 100 - newBallOn;
+    this.down = 1;
+    this.yardsToGo = 10;
+    this.currentDrive = { plays: 0, yards: 0, startYard: this.ballOn };
+  }
+
+  logDrive(score) {
+    this.driveLog.push({ ...this.currentDrive, team: this.offense.abbr, score });
+    this.currentDrive = { plays: 0, yards: 0, startYard: this.ballOn };
+  }
+
+  advanceQuarter() {
+    if (this.quarter < 4) {
+      this.quarter++;
+      this.gameClock = 900;
+      if (this.quarter === 3) {
+        // Halftime - second half kickoff
+        this.possession = this.possession === "home" ? "away" : "home";
+        this.ballOn = 25;
+        this.down = 1;
+        this.yardsToGo = 10;
+        this.home.timeouts = 3;
+        this.away.timeouts = 3;
+      }
+    } else if (!this.isOver) {
+      if (this.home.score !== this.away.score) {
+        this.isOver = true;
+      } else {
+        // Overtime
+        this.overtime = true;
+        this.quarter = 5;
+        this.gameClock = 600; // 10 minute OT
+        this.playLog.push({ type: "info", description: "OVERTIME!", quarter: 5, clock: "10:00" });
+        this.possession = Math.random() < 0.5 ? "home" : "away";
+        this.ballOn = 25;
+        this.down = 1;
+        this.yardsToGo = 10;
+      }
+    }
+  }
+
+  formatClock() {
+    const mins = Math.floor(Math.abs(this.gameClock) / 60);
+    const secs = Math.abs(this.gameClock) % 60;
+    return `${mins}:${secs.toString().padStart(2, "0")}`;
+  }
+
+  scoreString() {
+    return `${this.home.abbr} ${this.home.score} - ${this.away.abbr} ${this.away.score}`;
+  }
+
+  // Simulate entire game and return result
+  simulateFull() {
+    let maxPlays = 300;
+    let plays = 0;
+
+    while (!this.isOver && plays < maxPlays) {
+      if (this.gameClock <= 0) {
+        this.advanceQuarter();
+        continue;
+      }
+
+      // 4th down decision
+      if (this.down === 4) {
+        const decision = this.decideOnFourthDown();
+        if (decision === "fg") {
+          const fg = this.simulateFieldGoal();
+          this.applyPlay(fg);
+          plays++;
+          continue;
+        } else if (decision === "punt") {
+          const punt = this.simulatePunt();
+          this.playLog.push({ ...punt, quarter: this.quarter, clock: this.formatClock() });
+          this.logDrive(false);
+          this.switchPossession(punt.newBallOn);
+          this.gameClock -= this.rng(25, 40);
+          plays++;
+          continue;
+        }
+        // else go for it, fall through to normal play
+      }
+
+      this.simulatePlay();
+      plays++;
+
+      // OT sudden death (after both teams have had a possession)
+      if (this.overtime && this.home.score !== this.away.score) {
+        this.isOver = true;
+      }
+    }
+
+    this.isOver = true;
+    return this.getResult();
+  }
+
+  // Simulate one drive worth of plays
+  simulateDrive() {
+    if (this.isOver) return [];
+    const drivePlays = [];
+    const startDriveCount = this.driveLog.length;
+
+    while (!this.isOver && this.driveLog.length === startDriveCount) {
+      if (this.gameClock <= 0) {
+        this.advanceQuarter();
+        if (this.isOver) break;
+        continue;
+      }
+
+      if (this.down === 4) {
+        const decision = this.decideOnFourthDown();
+        if (decision === "fg") {
+          const fg = this.simulateFieldGoal();
+          this.applyPlay(fg);
+          drivePlays.push(fg);
+          break;
+        } else if (decision === "punt") {
+          const punt = this.simulatePunt();
+          this.playLog.push({ ...punt, quarter: this.quarter, clock: this.formatClock() });
+          this.logDrive(false);
+          this.switchPossession(punt.newBallOn);
+          this.gameClock -= this.rng(25, 40);
+          drivePlays.push(punt);
+          break;
+        }
+      }
+
+      const play = this.simulatePlay();
+      if (play) drivePlays.push(play);
+      if (this.overtime && this.home.score !== this.away.score) {
+        this.isOver = true;
+      }
+    }
+
+    return drivePlays;
+  }
+
+  getResult() {
+    const winner = this.home.score > this.away.score ? this.home
+      : this.away.score > this.home.score ? this.away
+      : null;
+    return {
+      home: { team: this.home, score: this.home.score },
+      away: { team: this.away, score: this.away.score },
+      winner,
+      overtime: this.overtime,
+      playLog: this.playLog,
+      driveLog: this.driveLog,
+    };
+  }
+}
+
+</script>
+<script>
+// Season / Schedule Engine
+
+class SeasonEngine {
+  constructor() {
+    this.teams = NFL_TEAMS.map(t => ({
+      ...t,
+      wins: 0,
+      losses: 0,
+      ties: 0,
+      pointsFor: 0,
+      pointsAgainst: 0,
+      streak: 0, // positive = win streak, negative = loss streak
+    }));
+    this.week = 1;
+    this.totalWeeks = 18;
+    this.schedule = this.generateSchedule();
+    this.results = [];
+    this.playerTeam = null;
+  }
+
+  getTeam(id) { return this.teams.find(t => t.id === id); }
+
+  generateSchedule() {
+    const schedule = [];
+    // Simple round-robin within divisions + cross-division matchups
+    const teamIds = this.teams.map(t => t.id);
+    const divisions = {};
+    for (const t of this.teams) {
+      const key = `${t.conference}_${t.division}`;
+      if (!divisions[key]) divisions[key] = [];
+      divisions[key].push(t.id);
+    }
+
+    // Each team plays 18 games
+    for (let week = 1; week <= 18; week++) {
+      const weekGames = [];
+      const scheduled = new Set();
+
+      // Shuffle teams for pairing
+      const shuffled = [...teamIds].sort(() => Math.random() - 0.5);
+      for (let i = 0; i < shuffled.length - 1; i += 2) {
+        const home = shuffled[i];
+        const away = shuffled[i + 1];
+        if (!scheduled.has(home) && !scheduled.has(away)) {
+          scheduled.add(home);
+          scheduled.add(away);
+          weekGames.push({ home, away, week, played: false });
+        }
+      }
+      schedule.push(weekGames);
+    }
+    return schedule;
+  }
+
+  getWeekSchedule(week = null) {
+    const w = week ?? this.week;
+    return this.schedule[w - 1] || [];
+  }
+
+  simulateWeek(playerGameResult = null) {
+    const weekGames = this.schedule[this.week - 1];
+    const weekResults = [];
+
+    for (const game of weekGames) {
+      if (game.played) continue;
+
+      let result;
+      if (playerGameResult && (game.home === this.playerTeam || game.away === this.playerTeam)) {
+        result = playerGameResult;
+      } else {
+        const homeTeam = this.teams.find(t => t.id === game.home);
+        const awayTeam = this.teams.find(t => t.id === game.away);
+        const engine = new GameEngine(homeTeam, awayTeam);
+        result = engine.simulateFull();
+      }
+
+      game.played = true;
+      game.result = result;
+      weekResults.push(result);
+
+      // Update standings
+      const home = this.getTeam(game.home);
+      const away = this.getTeam(game.away);
+      const hs = result.home.score;
+      const as = result.away.score;
+
+      home.pointsFor += hs;
+      home.pointsAgainst += as;
+      away.pointsFor += as;
+      away.pointsAgainst += hs;
+
+      if (hs > as) {
+        home.wins++;
+        away.losses++;
+        home.streak = home.streak >= 0 ? home.streak + 1 : 1;
+        away.streak = away.streak <= 0 ? away.streak - 1 : -1;
+      } else if (as > hs) {
+        away.wins++;
+        home.losses++;
+        away.streak = away.streak >= 0 ? away.streak + 1 : 1;
+        home.streak = home.streak <= 0 ? home.streak - 1 : -1;
+      } else {
+        home.ties++;
+        away.ties++;
+      }
+    }
+
+    this.results.push({ week: this.week, games: weekResults });
+    this.week++;
+    return weekResults;
+  }
+
+  getStandings() {
+    const conferences = { AFC: {}, NFC: {} };
+    for (const conf of ["AFC", "NFC"]) {
+      for (const div of ["East", "North", "South", "West"]) {
+        conferences[conf][div] = this.teams
+          .filter(t => t.conference === conf && t.division === div)
+          .sort((a, b) => {
+            const apct = a.wins / (a.wins + a.losses + a.ties || 1);
+            const bpct = b.wins / (b.wins + b.losses + b.ties || 1);
+            return bpct - apct;
+          });
+      }
+    }
+    return conferences;
+  }
+
+  getPlayoffTeams() {
+    const standings = this.getStandings();
+    const playoffs = { AFC: [], NFC: [] };
+
+    for (const conf of ["AFC", "NFC"]) {
+      // 4 division winners
+      const divWinners = [];
+      for (const div of ["East", "North", "South", "West"]) {
+        divWinners.push(standings[conf][div][0]);
+      }
+      divWinners.sort((a, b) => {
+        const apct = a.wins / (a.wins + a.losses + a.ties || 1);
+        const bpct = b.wins / (b.wins + b.losses + b.ties || 1);
+        return bpct - apct;
+      });
+
+      // 3 wildcard teams
+      const nonWinners = this.teams
+        .filter(t => t.conference === conf && !divWinners.includes(t))
+        .sort((a, b) => {
+          const apct = a.wins / (a.wins + a.losses + a.ties || 1);
+          const bpct = b.wins / (b.wins + b.losses + b.ties || 1);
+          return bpct - apct;
+        })
+        .slice(0, 3);
+
+      playoffs[conf] = [...divWinners, ...nonWinners];
+    }
+    return playoffs;
+  }
+
+  isSeasonOver() {
+    return this.week > this.totalWeeks;
+  }
+}
+
+</script>
+<script>
+// NFL Simulation Game - Main Application Logic
+
+// ─── App State ───────────────────────────────────────────────────────────────
+const state = {
+  screen: "team-select",      // team-select | game | season | standings | schedule
+  playerTeam: null,
+  season: null,
+  gameEngine: null,
+  currentWeek: 1,
+  autoSimDelay: 800,          // ms between auto-sim drives
+  autoSimTimer: null,
+};
+
+// ─── DOM helpers ─────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+const showScreen = name => {
+  document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  const screen = $(`screen-${name}`);
+  if (screen) screen.classList.add("active");
+  const nav = $(`nav-${name}`);
+  if (nav) nav.classList.add("active");
+  state.screen = name;
+};
+
+// ─── TEAM SELECTION ──────────────────────────────────────────────────────────
+function initTeamSelect() {
+  const container = $("team-select-body");
+  container.innerHTML = "";
+
+  const conferences = ["AFC", "NFC"];
+  for (const conf of conferences) {
+    const confDiv = document.createElement("div");
+    confDiv.className = "conference-section";
+
+    const confTitle = document.createElement("div");
+    confTitle.className = "conference-title";
+    confTitle.textContent = conf;
+    confDiv.appendChild(confTitle);
+
+    const divisions = ["East", "North", "South", "West"];
+    for (const div of divisions) {
+      const teams = NFL_TEAMS.filter(t => t.conference === conf && t.division === div);
+      const divRow = document.createElement("div");
+      divRow.className = "division-row";
+
+      const divName = document.createElement("div");
+      divName.className = "division-name";
+      divName.textContent = `${div} Division`;
+      divRow.appendChild(divName);
+
+      const grid = document.createElement("div");
+      grid.className = "teams-grid";
+
+      for (const team of teams) {
+        const card = document.createElement("div");
+        card.className = "team-card";
+        card.dataset.teamId = team.id;
+
+        const ratingColor = team.rating >= 90 ? "#22c55e"
+          : team.rating >= 84 ? "#f59e0b"
+          : team.rating >= 78 ? "#94a3b8"
+          : "#ef4444";
+
+        card.innerHTML = `
+          <div class="team-helmet" style="background: ${team.color}; border: 3px solid ${team.secondary}">
+            ${team.abbr}
+          </div>
+          <div class="team-card-name">${team.name}</div>
+          <div class="team-card-rating">OVR <span style="color:${ratingColor}">${team.rating}</span></div>
+        `;
+
+        card.addEventListener("click", () => {
+          document.querySelectorAll(".team-card").forEach(c => c.classList.remove("selected"));
+          card.classList.add("selected");
+          state.playerTeam = team;
+          $("start-season-btn").disabled = false;
+        });
+
+        grid.appendChild(card);
+      }
+
+      divRow.appendChild(grid);
+      confDiv.appendChild(divRow);
+    }
+
+    container.appendChild(confDiv);
+  }
+}
+
+$("start-season-btn").addEventListener("click", () => {
+  if (!state.playerTeam) return;
+  startSeason();
+});
+
+function startSeason() {
+  state.season = new SeasonEngine();
+  state.season.playerTeam = state.playerTeam.id;
+  state.currentWeek = 1;
+  showScreen("schedule");
+  renderSchedule();
+}
+
+// ─── SCHEDULE SCREEN ─────────────────────────────────────────────────────────
+function renderSchedule() {
+  const season = state.season;
+  $("schedule-week-label").textContent = `Week ${season.week <= 18 ? season.week : 18}`;
+  $("schedule-week-prev").disabled = true; // always show current week for now
+
+  const games = season.getWeekSchedule();
+  const container = $("schedule-games-container");
+  container.innerHTML = "";
+
+  const isSeasonOver = season.isSeasonOver();
+  $("sim-week-btn").classList.toggle("hidden", isSeasonOver);
+  $("playoffs-btn").classList.toggle("hidden", !isSeasonOver);
+
+  for (const game of games) {
+    const homeTeam = NFL_TEAMS.find(t => t.id === game.home);
+    const awayTeam = NFL_TEAMS.find(t => t.id === game.away);
+    const isPlayerGame = game.home === state.playerTeam.id || game.away === state.playerTeam.id;
+
+    const card = document.createElement("div");
+    card.className = `schedule-game-card${isPlayerGame ? " player-game" : ""}`;
+
+    if (game.played && game.result) {
+      const hs = game.result.home.score;
+      const as = game.result.away.score;
+      card.innerHTML = `
+        <div class="schedule-game-matchup">
+          <div class="schedule-team">
+            <div class="schedule-team-badge" style="background:${homeTeam.color};border:2px solid ${homeTeam.secondary}">${homeTeam.abbr}</div>
+            <div class="schedule-team-name">${homeTeam.name}</div>
+          </div>
+          <div class="schedule-vs">${hs} – ${as}</div>
+          <div class="schedule-team">
+            <div class="schedule-team-badge" style="background:${awayTeam.color};border:2px solid ${awayTeam.secondary}">${awayTeam.abbr}</div>
+            <div class="schedule-team-name">${awayTeam.name}</div>
+          </div>
+        </div>
+        ${game.result.overtime ? '<div class="schedule-result">OT</div>' : ""}
+      `;
+    } else {
+      card.innerHTML = `
+        <div class="schedule-game-matchup">
+          <div class="schedule-team">
+            <div class="schedule-team-badge" style="background:${homeTeam.color};border:2px solid ${homeTeam.secondary}">${homeTeam.abbr}</div>
+            <div class="schedule-team-name">${homeTeam.name}</div>
+          </div>
+          <div class="schedule-vs">vs</div>
+          <div class="schedule-team">
+            <div class="schedule-team-badge" style="background:${awayTeam.color};border:2px solid ${awayTeam.secondary}">${awayTeam.abbr}</div>
+            <div class="schedule-team-name">${awayTeam.name}</div>
+          </div>
+        </div>
+        ${isPlayerGame ? '<div class="schedule-result" style="color:#22c55e">▶ Play this game</div>' : ""}
+      `;
+
+      if (isPlayerGame) {
+        card.addEventListener("click", () => startPlayerGame(game));
+      }
+    }
+
+    container.appendChild(card);
+  }
+}
+
+$("sim-week-btn").addEventListener("click", () => {
+  const season = state.season;
+  const playerGame = season.getWeekSchedule().find(
+    g => !g.played && (g.home === state.playerTeam.id || g.away === state.playerTeam.id)
+  );
+
+  if (playerGame) {
+    // Auto-sim the player's game
+    startPlayerGame(playerGame, true);
+    return;
+  }
+
+  season.simulateWeek();
+  renderSchedule();
+  renderStandings();
+});
+
+$("nav-standings").addEventListener("click", () => {
+  if (!state.season) return;
+  showScreen("standings");
+  renderStandings();
+});
+
+$("nav-schedule").addEventListener("click", () => {
+  if (!state.season) return;
+  showScreen("schedule");
+  renderSchedule();
+});
+
+$("playoffs-btn").addEventListener("click", startPlayoffs);
+
+// ─── GAME SCREEN ─────────────────────────────────────────────────────────────
+function startPlayerGame(game, autoPlay = false) {
+  const homeTeam = state.season.teams.find(t => t.id === game.home);
+  const awayTeam = state.season.teams.find(t => t.id === game.away);
+
+  state.gameEngine = new GameEngine(homeTeam, awayTeam);
+  showScreen("game");
+  renderGameScreen();
+  $("play-log-body").innerHTML = "";
+
+  if (autoPlay) {
+    autoSimGame();
+  }
+}
+
+function renderGameScreen() {
+  const eng = state.gameEngine;
+  const playerIsHome = state.playerTeam.id === eng.home.id;
+
+  $("home-team-name").textContent = eng.home.name;
+  $("home-team-city").textContent = eng.home.city;
+  $("away-team-name").textContent = eng.away.name;
+  $("away-team-city").textContent = eng.away.city;
+  $("home-score").textContent = eng.home.score;
+  $("away-score").textContent = eng.away.score;
+  $("score-quarter").textContent = eng.quarter > 4 ? "OT" : `Q${eng.quarter}`;
+  $("score-clock").textContent = eng.formatClock();
+  $("score-possession").textContent = `${eng.offense.abbr} Ball`;
+  $("score-down-dist").textContent = `${ordinal(eng.down)} & ${eng.yardsToGo} at ${eng.possession === "home" ? "OPP" : "OWN"} ${Math.min(eng.ballOn, 100 - eng.ballOn)}`;
+
+  // Field position
+  const ballPct = eng.possession === "home"
+    ? (eng.ballOn / 100) * 80 + 10 // 10–90% (accounting for endzones)
+    : (1 - eng.ballOn / 100) * 80 + 10;
+  $("ball-marker").style.left = `${ballPct}%`;
+  $("field-endzone-home").textContent = eng.home.abbr;
+  $("field-endzone-away").textContent = eng.away.abbr;
+
+  updateStats();
+  updateGameButtons();
+}
+
+function updateGameButtons() {
+  const eng = state.gameEngine;
+  const btns = $("game-action-buttons");
+
+  if (eng.isOver) {
+    btns.innerHTML = "";
+    const continueBtn = document.createElement("button");
+    continueBtn.className = "btn btn-primary";
+    continueBtn.textContent = "Continue Season →";
+    continueBtn.addEventListener("click", finishPlayerGame);
+    btns.appendChild(continueBtn);
+
+    // Game over banner
+    showGameOverBanner();
+    return;
+  }
+
+  const isPlayerPossession =
+    (eng.possession === "home" && state.playerTeam.id === eng.home.id) ||
+    (eng.possession === "away" && state.playerTeam.id === eng.away.id);
+
+  btns.innerHTML = "";
+
+  const simDriveBtn = createBtn("▶ Sim Drive", "btn-primary", simulateDrive);
+  const simQuarterBtn = createBtn("⏩ Sim Quarter", "btn-secondary", simulateQuarter);
+  const simGameBtn = createBtn("⏭ Sim Game", "btn-warning", autoSimGame);
+
+  btns.append(simDriveBtn, simQuarterBtn, simGameBtn);
+}
+
+function createBtn(text, cls, handler) {
+  const btn = document.createElement("button");
+  btn.className = `btn ${cls}`;
+  btn.textContent = text;
+  btn.addEventListener("click", handler);
+  return btn;
+}
+
+function simulateDrive() {
+  const eng = state.gameEngine;
+  if (eng.isOver) return;
+
+  const plays = eng.simulateDrive();
+  for (const play of plays) {
+    appendPlayToLog(play);
+  }
+
+  renderGameScreen();
+  scrollPlayLogToBottom();
+}
+
+function simulateQuarter() {
+  const eng = state.gameEngine;
+  if (eng.isOver) return;
+  const targetQ = eng.quarter;
+  while (!eng.isOver && eng.quarter === targetQ) {
+    const plays = eng.simulateDrive();
+    for (const play of plays) appendPlayToLog(play);
+  }
+  renderGameScreen();
+  scrollPlayLogToBottom();
+}
+
+function autoSimGame() {
+  const eng = state.gameEngine;
+  if (eng.isOver) return;
+
+  // Sim entire game at once for speed
+  while (!eng.isOver) {
+    const plays = eng.simulateDrive();
+    for (const play of plays) appendPlayToLog(play);
+  }
+  renderGameScreen();
+  scrollPlayLogToBottom();
+}
+
+function appendPlayToLog(play) {
+  const body = $("play-log-body");
+  const entry = document.createElement("div");
+
+  let cls = "play-entry";
+  if (play.touchdown) cls += " touchdown";
+  else if (play.turnover) cls += " turnover";
+  else if (play.type === "fg_good" || (play.type === "field_goal" && play.made)) cls += " fg-good";
+  else if (play.type === "pass_complete" && play.yards >= 10) cls += " first-down";
+
+  const qLabel = play.quarter > 4 ? "OT" : `Q${play.quarter}`;
+  entry.className = cls;
+  entry.innerHTML = `
+    <div class="play-meta">${qLabel} ${play.clock || ""}</div>
+    <div class="play-desc">${play.description || ""}</div>
+  `;
+  body.appendChild(entry);
+}
+
+function scrollPlayLogToBottom() {
+  const body = $("play-log-body");
+  body.scrollTop = body.scrollHeight;
+}
+
+function updateStats() {
+  const eng = state.gameEngine;
+  const h = eng.home;
+  const a = eng.away;
+
+  const hQB = h.roster.QB[0];
+  const aQB = a.roster.QB[0];
+  const hRB = h.roster.RB[0];
+  const aRB = a.roster.RB[0];
+
+  // Team stats
+  const hPassYds = hQB.stats.passYds;
+  const aPassYds = aQB.stats.passYds;
+  const hRushYds = eng.home.roster.RB.reduce((s, p) => s + p.stats.rushYds, 0);
+  const aRushYds = eng.away.roster.RB.reduce((s, p) => s + p.stats.rushYds, 0);
+
+  $("stats-body").innerHTML = `
+    <div class="stat-compare">
+      <div class="left">${hPassYds}</div>
+      <div class="label">Pass Yds</div>
+      <div class="right">${aPassYds}</div>
+    </div>
+    <div class="stat-compare">
+      <div class="left">${hRushYds}</div>
+      <div class="label">Rush Yds</div>
+      <div class="right">${aRushYds}</div>
+    </div>
+    <div class="stat-compare">
+      <div class="left">${hQB.stats.passTD}</div>
+      <div class="label">Pass TD</div>
+      <div class="right">${aQB.stats.passTD}</div>
+    </div>
+    <div class="stat-compare">
+      <div class="left">${hQB.stats.passInt}</div>
+      <div class="label">INT</div>
+      <div class="right">${aQB.stats.passInt}</div>
+    </div>
+  `;
+
+  // Stat labels header
+  $("stats-team-labels").innerHTML = `
+    <span style="color:${h.color === '#000000' ? '#A5ACAF' : h.color}">${h.abbr}</span>
+    <span style="color:var(--text-muted)">vs</span>
+    <span style="color:${a.color === '#000000' ? '#A5ACAF' : a.color}">${a.abbr}</span>
+  `;
+
+  // Key players
+  $("player-stats-body").innerHTML = `
+    <div class="stat-row"><span class="stat-label">${hQB.name}</span><span class="stat-value">${hQB.stats.passYds} yds, ${hQB.stats.passTD} TD</span></div>
+    <div class="stat-row"><span class="stat-label">${hRB.name}</span><span class="stat-value">${hRB.stats.rushYds} rush yds</span></div>
+    <div class="stat-row" style="opacity:0.4;font-size:0.7rem;padding:4px 0"><span class="stat-label" style="text-transform:uppercase;letter-spacing:1px">${a.abbr}</span></div>
+    <div class="stat-row"><span class="stat-label">${aQB.name}</span><span class="stat-value">${aQB.stats.passYds} yds, ${aQB.stats.passTD} TD</span></div>
+    <div class="stat-row"><span class="stat-label">${aRB.name}</span><span class="stat-value">${aRB.stats.rushYds} rush yds</span></div>
+  `;
+}
+
+function showGameOverBanner() {
+  const eng = state.gameEngine;
+  const banner = $("game-over-banner");
+  banner.classList.remove("hidden");
+
+  const playerScore = state.playerTeam.id === eng.home.id ? eng.home.score : eng.away.score;
+  const oppScore = state.playerTeam.id === eng.home.id ? eng.away.score : eng.home.score;
+
+  if (playerScore > oppScore) {
+    banner.className = "game-over-banner win";
+    banner.textContent = `🏆 Victory! ${playerScore} – ${oppScore}`;
+  } else if (oppScore > playerScore) {
+    banner.className = "game-over-banner loss";
+    banner.textContent = `Defeat. ${playerScore} – ${oppScore}`;
+  } else {
+    banner.className = "game-over-banner tie";
+    banner.textContent = `Tie Game. ${playerScore} – ${playerScore}`;
+  }
+}
+
+function finishPlayerGame() {
+  const eng = state.gameEngine;
+  const result = eng.getResult();
+
+  // Update the game in the season schedule
+  const weekGames = state.season.getWeekSchedule();
+  const playerGame = weekGames.find(
+    g => g.home === eng.home.id || g.away === eng.away.id
+  );
+
+  if (playerGame && !playerGame.played) {
+    playerGame.played = true;
+    playerGame.result = result;
+
+    // Update standings for player game
+    const home = state.season.getTeam(eng.home.id);
+    const away = state.season.getTeam(eng.away.id);
+    const hs = result.home.score;
+    const as = result.away.score;
+    home.pointsFor += hs;
+    home.pointsAgainst += as;
+    away.pointsFor += as;
+    away.pointsAgainst += hs;
+
+    if (hs > as) { home.wins++; away.losses++; }
+    else if (as > hs) { away.wins++; home.losses++; }
+    else { home.ties++; away.ties++; }
+
+    // Simulate remaining games in the week
+    state.season.simulateWeek();
+  } else {
+    state.season.simulateWeek();
+  }
+
+  $("game-over-banner").classList.add("hidden");
+  showScreen("schedule");
+  renderSchedule();
+  renderStandings();
+}
+
+// ─── STANDINGS ───────────────────────────────────────────────────────────────
+function renderStandings() {
+  if (!state.season) return;
+  const standings = state.season.getStandings();
+  const container = $("standings-body");
+  container.innerHTML = "";
+
+  const grid = document.createElement("div");
+  grid.className = "standings-grid";
+
+  for (const conf of ["AFC", "NFC"]) {
+    const confEl = document.createElement("div");
+    confEl.className = "standings-conf";
+
+    const confTitle = document.createElement("div");
+    confTitle.className = "standings-conf-title";
+    confTitle.textContent = conf;
+    confEl.appendChild(confTitle);
+
+    for (const div of ["East", "North", "South", "West"]) {
+      const divEl = document.createElement("div");
+      divEl.className = "standings-division";
+
+      divEl.innerHTML = `<div class="standings-div-title">${div}</div>`;
+
+      const table = document.createElement("table");
+      table.className = "standings-table";
+      table.innerHTML = `<thead><tr><th>Team</th><th>W</th><th>L</th><th>T</th><th>PCT</th><th>PF</th><th>PA</th></tr></thead>`;
+
+      const tbody = document.createElement("tbody");
+      for (const team of standings[conf][div]) {
+        const total = team.wins + team.losses + team.ties || 1;
+        const pct = (team.wins / total).toFixed(3);
+        const isPlayer = team.id === state.playerTeam?.id;
+        const tr = document.createElement("tr");
+        if (isPlayer) tr.className = "player-row";
+        tr.innerHTML = `
+          <td>
+            <span class="team-indicator" style="background:${team.color === '#000000' ? '#A5ACAF' : team.color}"></span>
+            ${team.abbr}
+          </td>
+          <td>${team.wins}</td>
+          <td>${team.losses}</td>
+          <td>${team.ties}</td>
+          <td>${pct}</td>
+          <td>${team.pointsFor}</td>
+          <td>${team.pointsAgainst}</td>
+        `;
+        tbody.appendChild(tr);
+      }
+      table.appendChild(tbody);
+      divEl.appendChild(table);
+      confEl.appendChild(divEl);
+    }
+
+    grid.appendChild(confEl);
+  }
+
+  container.appendChild(grid);
+}
+
+// ─── PLAYOFFS ────────────────────────────────────────────────────────────────
+function startPlayoffs() {
+  const playoffTeams = state.season.getPlayoffTeams();
+  showPlayoffBracket(playoffTeams);
+}
+
+function showPlayoffBracket(teams) {
+  const modal = $("modal-overlay");
+  modal.classList.remove("hidden");
+  $("modal-title").textContent = "NFL Playoffs";
+
+  const body = $("modal-body");
+
+  const rounds = [
+    { name: "Wild Card", afc: shuffleArray(teams.AFC), nfc: shuffleArray(teams.NFC) },
+  ];
+
+  body.innerHTML = `
+    <p style="color:var(--text-secondary);margin-bottom:20px;">The top 7 teams from each conference have qualified for the playoffs!</p>
+    <h3 style="margin-bottom:12px;color:var(--accent)">AFC Playoff Seeds</h3>
+    ${teams.AFC.map((t, i) => `
+      <div class="stat-row">
+        <span class="stat-label">#${i+1} ${t.city} ${t.name.split(" ").pop()}</span>
+        <span class="stat-value">${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}</span>
+      </div>
+    `).join("")}
+    <h3 style="margin:16px 0 12px;color:var(--accent)">NFC Playoff Seeds</h3>
+    ${teams.NFC.map((t, i) => `
+      <div class="stat-row">
+        <span class="stat-label">#${i+1} ${t.city} ${t.name.split(" ").pop()}</span>
+        <span class="stat-value">${t.wins}-${t.losses}${t.ties ? `-${t.ties}` : ""}</span>
+      </div>
+    `).join("")}
+    <div style="margin-top:24px">
+      <button class="btn btn-primary" id="run-playoffs-btn">▶ Simulate Playoffs</button>
+    </div>
+  `;
+
+  $("run-playoffs-btn").addEventListener("click", () => runPlayoffs(teams));
+}
+
+function runPlayoffs(seeds) {
+  const results = [];
+
+  function simRound(teams, roundName) {
+    const roundResults = [];
+    // #1 seed gets bye, others play
+    const byes = [teams[0]]; // top seed bye
+    const contestants = teams.slice(1);
+    // Match #2 vs #7, #3 vs #6, #4 vs #5
+    const matchups = [
+      [contestants[0], contestants[5]],
+      [contestants[1], contestants[4]],
+      [contestants[2], contestants[3]],
+    ];
+    const winners = [...byes];
+    for (const [t1, t2] of matchups) {
+      if (!t1 || !t2) continue;
+      const eng = new GameEngine(t1, t2);
+      const result = eng.simulateFull();
+      winners.push(result.winner || t1);
+      roundResults.push({ t1, t2, result });
+    }
+    return { winners, games: roundResults };
+  }
+
+  // Wild Card
+  const afcWC = simRound(seeds.AFC, "Wild Card");
+  const nfcWC = simRound(seeds.NFC, "Wild Card");
+  // Divisional
+  const afcDiv = simRound(afcWC.winners, "Divisional");
+  const nfcDiv = simRound(nfcWC.winners, "Divisional");
+  // Championship
+  const afcChamp = simRound(afcDiv.winners, "AFC Championship");
+  const nfcChamp = simRound(nfcDiv.winners, "NFC Championship");
+
+  // Super Bowl
+  const sbHome = afcChamp.winners[0];
+  const sbAway = nfcChamp.winners[0];
+  const sbEng = new GameEngine(sbHome, sbAway);
+  const sbResult = sbEng.simulateFull();
+  const champion = sbResult.winner || sbHome;
+
+  const body = $("modal-body");
+  body.innerHTML = `
+    <div class="champion-banner">
+      <div class="champion-trophy">🏆</div>
+      <div class="champion-title">Super Bowl Champion</div>
+      <div class="champion-subtitle" style="font-size:1.4rem;font-weight:900;margin-top:8px">${champion.name}</div>
+      <div class="champion-subtitle">${sbResult.home.score} – ${sbResult.away.score}${sbResult.overtime ? " (OT)" : ""}</div>
+    </div>
+    <div style="margin-top:16px">
+      <div class="stat-row"><span class="stat-label">AFC Champion</span><span class="stat-value">${afcChamp.winners[0]?.name || "-"}</span></div>
+      <div class="stat-row"><span class="stat-label">NFC Champion</span><span class="stat-value">${nfcChamp.winners[0]?.name || "-"}</span></div>
+    </div>
+    <div style="margin-top:20px">
+      <button class="btn btn-primary" id="new-season-btn">Start New Season</button>
+    </div>
+  `;
+
+  $("new-season-btn").addEventListener("click", () => {
+    closeModal();
+    showScreen("team-select");
+    state.season = null;
+    state.gameEngine = null;
+    initTeamSelect();
+  });
+}
+
+// ─── MODAL ───────────────────────────────────────────────────────────────────
+$("modal-close").addEventListener("click", closeModal);
+$("modal-overlay").addEventListener("click", e => {
+  if (e.target === $("modal-overlay")) closeModal();
+});
+
+function closeModal() {
+  $("modal-overlay").classList.add("hidden");
+}
+
+// ─── UTILITIES ───────────────────────────────────────────────────────────────
+function ordinal(n) {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.addEventListener("DOMContentLoaded", () => {
+  initTeamSelect();
+  showScreen("team-select");
+  $("nav-team-select").classList.add("active");
+});
+
+</script>
+
+</body>
+</html>
